@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#070b16" />
+<title>环宇拾光 · 世界地图回忆录</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="环宇拾光" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<!-- 星空背景 -->
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div id="app">
+
+  <!-- ===================== 启动遮罩 ===================== -->
+  <div id="boot" class="boot">
+    <div class="boot-inner">
+      <div class="boot-orb"></div>
+      <h1 class="boot-title">环宇拾光</h1>
+      <p class="boot-sub">Wanderlight</p>
+    </div>
+  </div>
+
+  <!-- ===================== 地球仪 ===================== -->
+  <section id="screen-globe" class="screen is-active" data-screen="globe">
+    <canvas id="globe"></canvas>
+    <header class="globe-head">
+      <h1 class="brand">环宇拾光</h1>
+      <p class="brand-sub">Wanderlight · 世界地图回忆录</p>
+    </header>
+    <div id="globe-label" class="globe-label" aria-live="polite"></div>
+    <div class="globe-hint" id="globe-hint">拖动转动地球　·　点击国家进入</div>
+    <footer class="globe-foot" id="globe-foot"></footer>
+  </section>
+
+  <!-- ===================== 国家 · 城市地图 ===================== -->
+  <section id="screen-country" class="screen" data-screen="country">
+    <header class="bar">
+      <button class="back" data-back aria-label="返回地球">‹ 返回地球</button>
+      <div class="bar-title" id="country-title"></div>
+      <div class="bar-right"><span class="bar-note" id="country-note"></span></div>
+    </header>
+    <div id="country-stage" class="country-stage"></div>
+    <div class="country-zoomhint">⊕ 滚轮缩放　·　拖动平移　·　点击进入</div>
+    <div id="city-tip" class="city-tip"></div>
+  </section>
+
+  <!-- ===================== 旅行点滴 ===================== -->
+  <section id="screen-moments" class="screen" data-screen="moments">
+    <header class="bar">
+      <button class="back" data-back aria-label="返回">‹ 返回</button>
+      <div class="bar-title" id="moments-title"></div>
+      <div class="bar-right">
+        <button id="btn-new" class="pill solid">＋ 新建</button>
+        <button id="btn-edit" class="pill ghost">编辑</button>
+      </div>
+    </header>
+    <div id="moments-list" class="moments-list"></div>
+  </section>
+
+  <!-- ===================== 编辑 / 新建 ===================== -->
+  <section id="screen-editor" class="screen" data-screen="editor">
+    <header class="bar">
+      <div class="bar-title" id="editor-title">新建 · 旅行点滴</div>
+    </header>
+    <div class="editor-body">
+      <div class="field">
+        <span class="field-label">日期</span>
+        <input type="date" id="ed-date" class="input" />
+      </div>
+      <div class="field">
+        <span class="field-label">这一天的评分</span>
+        <div class="stars" id="ed-stars" role="radiogroup" aria-label="评分"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">旅行日记</span>
+        <textarea id="ed-text" class="input textarea" rows="6" placeholder="记下此刻的风、光与心情……"></textarea>
+      </div>
+      <div class="field">
+        <span class="field-label">照片 / 视频</span>
+        <div class="uploader">
+          <label class="upload-btn" tabindex="0">＋ 添加照片或视频
+            <input type="file" id="ed-files" accept="image/*,video/*" multiple hidden />
+          </label>
+          <div class="thumbs" id="ed-thumbs"></div>
+        </div>
+      </div>
+      <div class="form-msg" id="ed-msg"></div>
+    </div>
+    <footer class="editor-foot">
+      <button id="ed-cancel" class="btn ghost">取消</button>
+      <button id="ed-save" class="btn solid">保存</button>
+    </footer>
+  </section>
+
+  <!-- ===================== 查看单篇 ===================== -->
+  <section id="screen-viewer" class="screen" data-screen="viewer">
+    <header class="bar">
+      <button class="back" data-back aria-label="返回">‹ 返回</button>
+      <div class="bar-title">旅行点滴</div>
+      <div class="bar-right"><button id="vw-edit" class="pill ghost">编辑此篇</button></div>
+    </header>
+    <div class="viewer-body">
+      <div class="viewer-date" id="vw-date"></div>
+      <div class="viewer-stars" id="vw-stars"></div>
+      <div class="viewer-text" id="vw-text"></div>
+      <div class="viewer-media" id="vw-media"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 通用确认弹窗 ===================== -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-title"></h3>
+      <p class="modal-text" id="modal-text"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn ghost"></button>
+        <button id="modal-ok" class="btn solid"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 设置 / 备份 ===================== -->
+  <div id="settings" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3 class="modal-title">设置</h3>
+      <div class="set-field">
+        <span class="set-label">云同步服务器地址</span>
+        <input id="set-api" class="input" placeholder="留空＝本机 / 同源（PWA 自动）" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <p class="set-hint">在家连电脑后端可填 <b>http://电脑IP:5173</b>；云端部署填你的网址。留空也能用——数据存本地。</p>
+      </div>
+      <div class="set-field">
+        <span class="set-label">备份与迁移</span>
+        <div class="set-actions">
+          <button id="set-export" class="btn ghost">导出备份</button>
+          <button id="set-import" class="btn ghost">导入备份</button>
+        </div>
+        <p class="set-hint">导出为单个文件（含图片 / 视频），可存网盘或换机时导入，永不丢失。</p>
+        <input id="set-file" type="file" accept="application/json,.json" hidden />
+      </div>
+      <div class="form-msg" id="set-msg"></div>
+      <div class="modal-actions">
+        <button id="set-close" class="btn ghost">关闭</button>
+        <button id="set-save" class="btn solid">保存地址</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据同步状态 -->
+  <div id="sync-status" class="sync-status" data-state="synced" aria-live="polite"></div>
+
+</div>
+
+<!-- 依赖（本地，离线可用） -->
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<!-- 地理数据（本地） -->
+<script src="data/world-110m.js"></script>
+<script src="data/cities.js"></script>
+<script src="data/admin1.js"></script>
+<!-- 应用主程序 -->
+<script src="js/app.js"></script>
+<!-- PWA：注册 Service Worker（离线启动；失败不影响使用） -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
